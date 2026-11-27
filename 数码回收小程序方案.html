@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>数码回收报价单小程序 · 完整开发方案</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap">
+<style>
+  :root{
+    --primary:#1677ff;
+    --primary-dark:#0958d9;
+    --primary-light:#e6f4ff;
+    --accent:#13c2a2;
+    --ink:#1f2937;
+    --ink-2:#4b5563;
+    --ink-3:#6b7280;
+    --line:#e5e7eb;
+    --bg:#f5f7fa;
+    --card:#ffffff;
+    --warn:#fa8c16;
+    --radius:14px;
+    --shadow:0 4px 18px rgba(20,60,120,.08);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"Noto Sans SC",-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    color:var(--ink);background:var(--bg);line-height:1.75;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+
+  /* ===== 封面 Hero ===== */
+  .hero{
+    background:linear-gradient(135deg,#0b3d91 0%,#1677ff 55%,#13c2a2 120%);
+    color:#fff;padding:64px 0 56px;position:relative;overflow:hidden;
+  }
+  .hero::after{
+    content:"";position:absolute;right:-120px;top:-120px;width:380px;height:380px;
+    background:radial-gradient(circle,rgba(255,255,255,.15),transparent 70%);border-radius:50%;
+  }
+  .hero .tag{
+    display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);
+    padding:5px 14px;border-radius:999px;font-size:13px;letter-spacing:.5px;margin-bottom:20px;
+  }
+  .hero h1{font-size:34px;font-weight:900;letter-spacing:.5px;margin-bottom:16px}
+  .hero p{font-size:16px;opacity:.92;max-width:720px}
+  .hero .meta{margin-top:28px;display:flex;flex-wrap:wrap;gap:12px}
+  .hero .meta span{
+    background:rgba(255,255,255,.14);padding:8px 16px;border-radius:10px;font-size:14px;
+  }
+
+  /* ===== 导航 ===== */
+  nav.toc{
+    background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50;
+    box-shadow:0 2px 8px rgba(0,0,0,.04);
+  }
+  nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding:12px 24px}
+  nav.toc a{
+    white-space:nowrap;text-decoration:none;color:var(--ink-2);font-size:14px;font-weight:500;
+    padding:7px 14px;border-radius:8px;transition:.2s;
+  }
+  nav.toc a:hover{background:var(--primary-light);color:var(--primary-dark)}
+
+  /* ===== 章节 ===== */
+  section{padding:48px 0 8px}
+  .sec-head{display:flex;align-items:center;gap:14px;margin-bottom:26px}
+  .sec-num{
+    flex:none;width:42px;height:42px;border-radius:12px;background:var(--primary);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;
+  }
+  .sec-head h2{font-size:25px;font-weight:800}
+  .sec-head .sub{color:var(--ink-3);font-size:14px;margin-top:2px}
+
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:26px;margin-bottom:22px;
+  }
+  .card h3{font-size:17px;font-weight:700;margin-bottom:14px;color:var(--primary-dark)}
+  .card h3 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:8px}
+
+  p.lead{color:var(--ink-2);margin-bottom:14px}
+  ul,ol{padding-left:22px}
+  li{margin-bottom:8px;color:var(--ink-2)}
+  li strong{color:var(--ink)}
+
+  /* 流程条 */
+  .flow{
+    display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 0;
+  }
+  .flow .step{
+    background:var(--primary-light);color:var(--primary-dark);border:1px solid #bae0ff;
+    padding:8px 14px;border-radius:10px;font-size:14px;font-weight:500;
+  }
+  .flow .arrow{color:var(--primary);font-weight:700}
+
+  /* 表格 */
+  table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+  th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:#fafbfc;color:var(--ink);font-weight:700;white-space:nowrap}
+  td{color:var(--ink-2)}
+  td strong{color:var(--ink)}
+  tr:last-child td{border-bottom:none}
+  .table-wrap{overflow-x:auto}
+
+  /* 标签 */
+  .badge{display:inline-block;padding:2px 10px;border-radius:6px;font-size:12px;font-weight:600}
+  .b-blue{background:var(--primary-light);color:var(--primary-dark)}
+  .b-green{background:#e6fffb;color:#08979c}
+  .b-orange{background:#fff7e6;color:#d46b08}
+  .b-gray{background:#f3f4f6;color:#4b5563}
+
+  /* 网格 */
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  @media(max-width:820px){
+    .grid-2,.grid-3{grid-template-columns:1fr}
+    .hero h1{font-size:26px}
+  }
+
+  /* 提示框 */
+  .note{
+    border-left:4px solid var(--warn);background:#fff7e6;border-radius:0 12px 12px 0;
+    padding:16px 20px;margin:18px 0;color:var(--ink-2);
+  }
+  .note strong{color:#d46b08}
+  .note.blue{border-color:var(--primary);background:var(--primary-light)}
+  .note.blue strong{color:var(--primary-dark)}
+
+  /* 时间线分期 */
+  .phase{border-left:3px solid var(--line);padding-left:24px;margin-left:8px;position:relative}
+  .phase-item{position:relative;padding-bottom:26px}
+  .phase-item::before{
+    content:"";position:absolute;left:-31.5px;top:6px;width:13px;height:13px;border-radius:50%;
+    background:var(--primary);border:3px solid #fff;box-shadow:0 0 0 2px var(--primary);
+  }
+  .phase-item h4{font-size:16px;font-weight:700;margin-bottom:6px}
+  .phase-item .time{color:var(--ink-3);font-size:13px;margin-bottom:8px}
+
+  /* 清单勾选 */
+  .check-list{list-style:none;padding-left:0}
+  .check-list li{padding-left:28px;position:relative}
+  .check-list li::before{
+    content:"✓";position:absolute;left:0;top:2px;color:var(--accent);font-weight:900;
+  }
+
+  footer{
+    margin-top:56px;padding:32px 0;background:#0b1f3a;color:#cbd5e1;text-align:center;font-size:13px;
+  }
+  footer strong{color:#fff}
+</style>
+</head>
+<body>
+
+<!-- ===== 封面 ===== -->
+<header class="hero">
+  <div class="wrap">
+    <span class="tag">产品方案 · 技术选型 · 第三方接入</span>
+    <h1>数码回收报价单小程序<br>完整开发方案（微信 + 支付宝双端）</h1>
+    <p>面向手机、平板、笔记本、智能手表等数码产品的回收估价与交易平台，覆盖扫码/表单采集、智能估价、商家报价、质检复检、在线支付与回收款结算的整套闭环。</p>
+    <div class="meta">
+      <span>双端小程序</span>
+      <span>估价引擎</span>
+      <span>担保交易</span>
+      <span>质检闭环</span>
+      <span>合规结算</span>
+    </div>
+  </div>
+</header>
+
+<!-- ===== 导航 ===== -->
+<nav class="toc">
+  <div class="wrap">
+    <a href="#s1">项目定位</a>
+    <a href="#s2">端形态规划</a>
+    <a href="#s3">功能清单</a>
+    <a href="#s4">第三方接入</a>
+    <a href="#s5">业务流程</a>
+    <a href="#s6">资质合规</a>
+    <a href="#s7">数据模型</a>
+    <a href="#s8">分期落地</a>
+    <a href="#s9">接入清单总览</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- ===== 1 项目定位 ===== -->
+<section id="s1">
+  <div class="sec-head">
+    <div class="sec-num">1</div>
+    <div>
+      <h2>项目定位与业务闭环</h2>
+      <div class="sub">面向 C 端用户与回收商家的报价交易平台</div>
+    </div>
+  </div>
+  <div class="card">
+    <p class="lead">支持 <strong>上门回收 / 到店回收 / 邮寄回收</strong> 三种模式，用户提交设备信息后获得估价，确认下单后经质检复检，最终完成成交与款项结算。</p>
+    <div class="flow">
+      <span class="step">选品类</span><span class="arrow">→</span>
+      <span class="step">填写型号成色</span><span class="arrow">→</span>
+      <span class="step">多维度估价</span><span class="arrow">→</span>
+      <span class="step">平台/商家报价</span><span class="arrow">→</span>
+      <span class="step">确认下单</span><span class="arrow">→</span>
+      <span class="step">物流/上门质检</span><span class="arrow">→</span>
+      <span class="step">复检终价</span><span class="arrow">→</span>
+      <span class="step">成交打款</span>
+    </div>
+    <div class="note">
+      <strong>两类资金需分别处理：</strong>① 买家（回收方）付款 / 担保资金，走微信支付、支付宝担保交易；② 回收款付给卖家（用户），走企业付款到零钱 / 银行卡，或由商家线下结算。
+    </div>
+  </div>
+</section>
+
+<!-- ===== 2 端形态 ===== -->
+<section id="s2">
+  <div class="sec-head">
+    <div class="sec-num">2</div>
+    <div>
+      <h2>端形态规划（微信 + 支付宝双端）</h2>
+      <div class="sub">一套后端，双端小程序复用</div>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>端</th><th>承载</th><th>备注</th></tr></thead>
+      <tbody>
+        <tr><td><strong>微信小程序</strong></td><td>微信生态，扫码、分享、公众号跳转</td><td><span class="badge b-blue">主端优先上线</span></td></tr>
+        <tr><td><strong>支付宝小程序</strong></td><td>支付宝生态，可接入芝麻信用</td><td>复用同一套后端与设计稿</td></tr>
+        <tr><td><strong>H5 / 商家后台</strong></td><td>管理后台（Web）、报价系统</td><td>商家报价、订单审核、质检录入</td></tr>
+        <tr><td>可选 App</td><td>暂不做，后期按需</td><td>双小程序 + 后台即可跑通</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="card" style="margin-top:20px">
+    <h3><span class="dot"></span>技术选型建议</h3>
+    <ul>
+      <li><strong>前端：</strong>Taro / uni-app 一套代码编译微信小程序 + 支付宝小程序（推荐 uni-app，双端 API 兼容较好）。</li>
+      <li><strong>后端：</strong>Java Spring Boot 或 Node.js NestJS；MySQL + Redis；对象存储存图片/视频。</li>
+      <li><strong>部署：</strong>云服务器 + 域名 ICP 备案 + SSL 证书；数据库定期备份。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===== 3 功能清单 ===== -->
+<section id="s3">
+  <div class="sec-head">
+    <div class="sec-num">3</div>
+    <div>
+      <h2>完整功能清单</h2>
+      <div class="sub">用户端 · 商家后台 · 质检作业端</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3><span class="dot"></span>A. 用户端（C 端小程序）</h3>
+    <div class="grid-2">
+      <div>
+        <p><strong>首页与扫码识别</strong></p>
+        <ul>
+          <li>顶部搜索栏（品牌、型号、关键词）</li>
+          <li>扫码入口：调用相机扫码，识别条码 / IMEI / 序列号，自动带出品牌型号</li>
+          <li>品类分类：手机、平板、笔记本、手表、耳机、相机、其他</li>
+          <li>Banner、热门机型估价入口、回收流程说明</li>
+        </ul>
+      </div>
+      <div>
+        <p><strong>设备信息采集 / 估价表单</strong></p>
+        <ul>
+          <li>选品牌 → 系列 → 具体型号（联动容量、颜色）</li>
+          <li>外观成色：全新 / 99新 / 95新 / 9成新 / 8成新 / 划痕破损</li>
+          <li>图片上传：正面、背面、屏幕、边框、瑕疵特写（6–9 张）</li>
+          <li>功能检测项逐项勾选，输出预估价区间</li>
+        </ul>
+      </div>
+    </div>
+    <div style="margin-top:16px">
+      <p><strong>功能检测项明细</strong></p>
+      <ul>
+        <li>屏幕：完好 / 漏液 / 烧屏 / 触控失灵；电池健康、是否换过电池</li>
+        <li>摄像头、面容 ID / 指纹、按键、扬声器、听筒、充电口、WiFi、蓝牙、信号</li>
+        <li>是否有 ID 锁 / 账号锁（Apple ID、华为、小米账号是否退出）</li>
+        <li>是否进水、维修史、是否拆修；内存容量、颜色、配件（充电器、包装盒）</li>
+        <li>取货方式：上门 / 邮寄 / 到店 + 地址、联系方式</li>
+      </ul>
+    </div>
+    <div class="grid-2" style="margin-top:16px">
+      <div>
+        <p><strong>报价与订单</strong></p>
+        <ul>
+          <li>报价单详情：机型、评估明细、扣减项、最终报价、有效期</li>
+          <li>多商家报价对比（最高价 / 平均价）</li>
+          <li>订单状态流转：待报价 → 待确认 → 待质检 → 质检中 → 待结算 → 已完成 / 取消 / 退货</li>
+          <li>复检异议：报价下调时可接受新价或退回设备</li>
+        </ul>
+      </div>
+      <div>
+        <p><strong>交易支付与个人中心</strong></p>
+        <ul>
+          <li>担保下单：定金 / 服务费支付；在线支付（微信 / 支付宝）</li>
+          <li>回收款收款：零钱 / 支付宝 / 银行卡；电子合同签署</li>
+          <li>我的订单、报价记录、收藏机型、地址管理、实名认证</li>
+          <li>客服入口、帮助中心、协议政策、消息通知</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3><span class="dot"></span>B. 商家端 / 平台后台（Web）</h3>
+      <ul>
+        <li>商家入驻与资质审核（营业执照、回收经营备案）</li>
+        <li>机型价格库管理：基准价、成色规则、扣减规则</li>
+        <li>订单分配、报价录入、质检报告录入（复检图片 + 检测项 + 终价）</li>
+        <li>结算对账、付款记录、退款 / 退货处理</li>
+        <li>用户管理、评价管理、投诉工单</li>
+        <li>数据看板：报价量、成交率、客单价、品类分布</li>
+        <li>内容管理：Banner、公告、常见问题</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3><span class="dot"></span>C. 质检作业端（可选 H5 / 小程序）</h3>
+      <ul>
+        <li>质检员扫码认领订单</li>
+        <li>拍照留证、逐项填写检测结果</li>
+        <li>上传质检报告、提交终价</li>
+        <li>复检异常标记与退回原因录入</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 4 第三方接入 ===== -->
+<section id="s4">
+  <div class="sec-head">
+    <div class="sec-num">4</div>
+    <div>
+      <h2>需要接入的第三方服务</h2>
+      <div class="sub">账号认证 · 识别估价 · 支付资金 · 物流通知 · 合规风控 · 基础设施</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3><span class="dot"></span>4.1 账号与认证类</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>服务</th><th>用途</th><th>微信端</th><th>支付宝端</th></tr></thead>
+        <tbody>
+          <tr><td><strong>小程序登录授权</strong></td><td>获取 openid、手机号</td><td>wx.login + 手机号授权</td><td>my.getAuthCode + 手机号</td></tr>
+          <tr><td><strong>实名认证（二/三要素）</strong></td><td>校验姓名 + 身份证号；大额回收建议强制实名</td><td colspan="2">第三方实名认证 API（阿里云 / 腾讯云 / 聚合数据），同一后端对接</td></tr>
+          <tr><td><strong>芝麻信用</strong></td><td>信用免押、高分优先担保、卖家可信度评估</td><td>—</td><td>支付宝芝麻信用授权</td></tr>
+          <tr><td><strong>银行卡四要素校验</strong></td><td>打款到银行卡时校验持卡人</td><td colspan="2">第三方银行卡校验接口</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3><span class="dot"></span>4.2 扫码 / OCR / 设备识别类</h3>
+
+    <div class="note">
+      <strong>关键结论：原生扫码只能拿到"码里存的那串字符"，无法获取完整设备信息。</strong>
+      微信 <code>wx.scanCode</code> / 支付宝 <code>my.scan</code> 本质是条码/二维码解码器，回调仅返回码类型与原始字符串（如一串 IMEI、商品码）；不会自动查出型号、容量、颜色、成色，更读不到设备内部状态。编号到型号的映射、成色与功能状态，需另外的反查库与人工表单补齐。
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>能力</th><th>方案</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>条码 / 二维码扫描</td><td>小程序原生扫码 API</td><td>微信 wx.scanCode、支付宝 my.scan；仅返回 scanType 与 result 原始字符串</td></tr>
+          <tr><td>IMEI / 序列号 OCR</td><td>相机拍摄标签，OCR 识别数字</td><td>腾讯云 / 阿里云 / 百度 OCR 通用文字识别；用于标签磨损、码扫不出时补录编号</td></tr>
+          <tr><td>编号 → 型号映射</td><td>商品码库 / IMEI 反查库 / 自建段表</td><td>原生扫码不提供，必须自建或接第三方；IMEI、SN 是身份编号，不等于型号名</td></tr>
+          <tr><td>真伪 / 激活锁查询</td><td>可选：厂商售后接口、官方授权数据</td><td>非官方渠道存在法律风险，优先官方授权</td></tr>
+          <tr><td>图片内容审核</td><td>上传图片鉴黄 / 涉敏</td><td>云厂商内容安全 API</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p style="margin:20px 0 10px;font-weight:700">设备上常见的码，分别能拿到什么</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>码的类型</th><th>位置</th><th>扫码得到</th><th>能否直接得到型号</th></tr></thead>
+        <tbody>
+          <tr><td><strong>商品条形码</strong>（EAN-13，69 开头）</td><td>包装盒标签</td><td>全球商品码，可对应品牌/型号/容量</td><td>部分可以，需接商品码库</td></tr>
+          <tr><td><strong>IMEI 条码</strong>（15 位数字）</td><td>背面 / 卡槽 / 包装盒</td><td>一串 IMEI 号</td><td>不能直接得到，需 IMEI 反查库</td></tr>
+          <tr><td><strong>序列号 SN</strong></td><td>机身 / 包装盒</td><td>一串字母数字</td><td>不能直接得到，需厂商规则或授权查询</td></tr>
+          <tr><td><strong>厂商二维码</strong>（售后/保修码）</td><td>包装盒</td><td>保修链接或内部编码</td><td>取决于码内容，常需跳转网页解析</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p style="margin:20px 0 10px;font-weight:700">信息补全的三层链路（原生扫码不覆盖后两层）</p>
+    <div class="flow">
+      <span class="step">扫码拿到字符串</span><span class="arrow">→</span>
+      <span class="step">① 码制解析：判断条码 / IMEI / SN / 商品码</span><span class="arrow">→</span>
+      <span class="step">② 编号反查：映射品牌·型号·容量·颜色</span><span class="arrow">→</span>
+      <span class="step">③ 信息核验：真伪、激活锁、保修状态</span>
+    </div>
+
+    <div class="grid-2" style="margin-top:18px">
+      <div>
+        <p><strong>扫码扫不到、必须靠其他方式补的信息</strong></p>
+        <ul>
+          <li>容量 / 颜色：商品码部分可带出，IMEI 反查不一定全</li>
+          <li>成色、外观破损、功能好坏：靠用户勾选检测项 + 上传图片</li>
+          <li>账号锁、保修、真伪：需官方售后 / 授权查询接口</li>
+        </ul>
+      </div>
+      <div>
+        <p><strong>落地做法与兜底</strong></p>
+        <ul>
+          <li>有包装盒：扫商品码 → 商品码库带出基础信息，用户补成色</li>
+          <li>仅机身 IMEI/SN：取号 → 反查库匹配，不准时手动选型号</li>
+          <li>反查失败 / 查无此号：降级为手动选择品牌 → 系列 → 型号表单兜底</li>
+          <li>反查数据源合规优先级：官方授权 &gt; 正规数据服务商 &gt; 自建段表</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="note blue">
+      <strong>产品口径提示：</strong>不要承诺"扫码自动识别全部设备信息"。实际只能自动带出品牌型号一类基础信息，容量/颜色可能缺失；成色与功能状态始终需人工确认。机身标签磨损、码扫不出或反查失败时，必须保留手动选型号兜底流程。
+    </div>
+  </div>
+
+  <div class="card">
+    <h3><span class="dot"></span>4.3 估价引擎（自建为主，第三方为辅）</h3>
+    <div class="grid-2">
+      <div>
+        <p><strong>自建价格库 + 规则引擎（核心资产）</strong></p>
+        <ul>
+          <li>基准价表：品牌 / 型号 / 容量 / 成色设定基准回收价</li>
+          <li>扣减规则：屏幕破损、换电池、有锁、维修史折价等</li>
+          <li>公式：<code>预估价 = 基准价 − 各项扣减 − 风险折价</code>，输出区间</li>
+        </ul>
+      </div>
+      <div>
+        <p><strong>第三方行情与 AI 增强（可选）</strong></p>
+        <ul>
+          <li>二手行情数据服务商，做基准价校准</li>
+          <li>AI 外观破损识别（图像模型）辅助成色判定，非首期必做</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3><span class="dot"></span>4.4 支付与资金类（重点）</h3>
+    <p class="lead" style="margin-bottom:12px"><strong>（1）在线支付</strong>：用户付服务费、定金、保价费</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>渠道</th><th>接入产品</th><th>场景</th></tr></thead>
+        <tbody>
+          <tr><td>微信支付</td><td>JSAPI 支付 / 小程序支付</td><td>微信小程序内支付定金、服务费、保价费</td></tr>
+          <tr><td>支付宝</td><td>小程序支付（alipay.trade.create / wap 支付）</td><td>支付宝端支付</td></tr>
+          <tr><td>担保交易（可选）</td><td>平台资金担保 / 支付宝担保交易</td><td>大额订单资金托管，成交后结算给回收方</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="lead" style="margin:18px 0 12px"><strong>（2）回收款结算</strong>：付给卖家用户</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>方式</th><th>接入产品</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>微信企业付款到零钱</td><td>微信支付商户平台「企业付款」</td><td>需商户号、已实名用户；限额按平台规则</td></tr>
+          <tr><td>支付宝转账</td><td>单笔转账到支付宝账户 / 资金授权</td><td>商家主体发起</td></tr>
+          <tr><td>银行卡代付</td><td>第三方代付通道（持牌支付机构 / 银行代付）</td><td>大额打款到银行卡，需企业资质与风控审核</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note blue">
+      <strong>资金合规要点（避免二清）：</strong>平台不得无牌归集资金再分账。推荐模式：① <strong>商家直收直付</strong>——平台只做信息撮合，款项由各商家直接收付，平台收取技术服务费；② <strong>持牌支付机构分账</strong>——若平台归集资金，必须对接持牌机构分账方案（微信支付分账、支付宝分账 / 担保交易）。
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3><span class="dot"></span>4.5 物流类（邮寄回收）</h3>
+      <ul>
+        <li>顺丰 / 京东 / EMS 等快递 API：上门取件下单、轨迹查询、电子面单</li>
+        <li>物流轨迹订阅，状态回传订单</li>
+        <li>保价 / 运费险（可选）：邮寄途中风险保障</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3><span class="dot"></span>4.6 短信 / 消息通知</h3>
+      <ul>
+        <li>短信服务商（阿里云 / 腾讯云）：验证码、订单状态、报价提醒</li>
+        <li>小程序订阅消息：微信订阅消息、支付宝模板消息</li>
+        <li>客服 IM / 在线客服：工单系统或第三方客服 SDK</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3><span class="dot"></span>4.7 合规、合同与风控类</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>服务</th><th>用途</th></tr></thead>
+        <tbody>
+          <tr><td>电子合同签署</td><td>回收协议、委托售卖协议在线签署（e签宝 / 法大大 / 上上签）</td></tr>
+          <tr><td>身份核验 + 黑名单</td><td>防止赃机、纠纷机；对接行业黑名单库（可选）</td></tr>
+          <tr><td>交易风险监控</td><td>异常下单、高频退款、欺诈订单风控规则</td></tr>
+          <tr><td>资质证照校验</td><td>商家入驻营业执照 OCR 核验、工商数据查询</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3><span class="dot"></span>4.8 基础设施类</h3>
+    <div class="grid-3">
+      <div><strong>云服务器 / 数据库</strong><br><span style="color:var(--ink-3);font-size:14px">阿里云 / 腾讯云；MySQL、Redis</span></div>
+      <div><strong>对象存储</strong><br><span style="color:var(--ink-3);font-size:14px">图片、视频、合同存 OSS/COS + CDN</span></div>
+      <div><strong>域名备案</strong><br><span style="color:var(--ink-3);font-size:14px">业务域名 ICP 备案 + SSL 证书</span></div>
+      <div><strong>地图定位</strong><br><span style="color:var(--ink-3);font-size:14px">地址解析、附近门店（腾讯/高德）</span></div>
+      <div><strong>数据统计</strong><br><span style="color:var(--ink-3);font-size:14px">小程序数据助手 + 自建埋点</span></div>
+      <div><strong>内容安全</strong><br><span style="color:var(--ink-3);font-size:14px">图片 / 文本审核 API</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 5 业务流程 ===== -->
+<section id="s5">
+  <div class="sec-head">
+    <div class="sec-num">5</div>
+    <div>
+      <h2>端到端业务流程（含资金流）</h2>
+      <div class="sub">上门回收 · 邮寄回收 · 资金流示意</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3><span class="dot"></span>流程一：在线估价 → 上门回收</h3>
+    <ol>
+      <li>用户微信 / 支付宝授权登录，手机号验证；</li>
+      <li>扫码或手动选择机型，填写成色、功能检测项，上传图片；</li>
+      <li>系统规则引擎输出<strong>预估价区间</strong>；</li>
+      <li>提交订单 → 平台分配商家，商家后台查看并给出<strong>正式报价</strong>；</li>
+      <li>订阅消息通知用户，用户查看报价明细，确认接受报价；</li>
+      <li>预约上门时间，商家 / 质检员上门（或快递取件），现场复检；</li>
+      <li>复检通过 → 确认终价，签署电子回收协议；有差异 → 给出新价，用户接受或退回；</li>
+      <li>成交：商家通过企业付款 / 代付将回收款打入用户零钱 / 银行卡；</li>
+      <li>订单完成，评价与售后入口关闭。</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h3><span class="dot"></span>流程二：邮寄回收</h3>
+    <ol>
+      <li>步骤 1–5 同上；</li>
+      <li>平台 / 快递上门取件，用户寄出（运费由平台或商家承担，系统标记）；</li>
+      <li>仓库签收 → 质检端拍照、录入检测报告 → 终价；</li>
+      <li>用户确认终价 → 打款；不接受 → 原路退回（物流 + 运费约定）。</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h3><span class="dot"></span>资金流示意</h3>
+    <div class="grid-2">
+      <div>
+        <p><span class="badge b-green">模式 A · 撮合（推荐首期）</span></p>
+        <div class="flow" style="margin-top:12px">
+          <span class="step">用户</span><span class="arrow">← 回收款</span>
+          <span class="step">回收商家</span>
+        </div>
+        <div class="flow">
+          <span class="step">平台</span><span class="arrow">← 技术服务费</span>
+          <span class="step">商家</span>
+        </div>
+        <p style="font-size:13px;color:var(--ink-3)">不经手用户货款，规避二清风险。</p>
+      </div>
+      <div>
+        <p><span class="badge b-blue">模式 B · 平台担保</span></p>
+        <div class="flow" style="margin-top:12px">
+          <span class="step">用户/商家</span><span class="arrow">→</span>
+          <span class="step">持牌支付担保账户</span><span class="arrow">→</span>
+          <span class="step">成交后分账</span>
+        </div>
+        <p style="font-size:13px;color:var(--ink-3)">需对接持牌机构分账方案，合规归集资金。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 6 资质合规 ===== -->
+<section id="s6">
+  <div class="sec-head">
+    <div class="sec-num">6</div>
+    <div>
+      <h2>资质与合规要求（上线前必备）</h2>
+      <div class="sub">主体资质 · 小程序类目 · 资金合规 · 数据合规</div>
+    </div>
+  </div>
+  <div class="card">
+    <ul class="check-list">
+      <li><strong>主体资质：</strong>企业营业执照，经营范围含"再生资源回收 / 电子产品回收 / 二手旧货经销"等；部分地区需办理再生资源回收经营者备案。</li>
+      <li><strong>小程序类目：</strong>微信选择对应商业服务 / 二手交易类目并提交资质；支付宝对应二手回收类目。</li>
+      <li><strong>支付资质：</strong>企业营业执照、对公账户、法人信息，申请微信支付商户号、支付宝商户号。</li>
+      <li><strong>协议政策：</strong>用户协议与隐私政策，明确数据收集（身份证、设备信息、相册）、结算规则、售后与争议处理。</li>
+      <li><strong>禁收条款：</strong>赃物、盗抢机、涉密设备、违禁品在协议中列明，并做身份留存。</li>
+      <li><strong>数据合规：</strong>个人信息（手机号、身份证、地址）按《个人信息保护法》最小化收集、加密存储、授权使用。</li>
+      <li><strong>发票税务：</strong>二手物品交易按规定开具发票或凭证，留存交易记录。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===== 7 数据模型 ===== -->
+<section id="s7">
+  <div class="sec-head">
+    <div class="sec-num">7</div>
+    <div>
+      <h2>数据模型核心表</h2>
+      <div class="sub">供开发参考的主要数据表设计</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>表</th><th>关键字段</th></tr></thead>
+        <tbody>
+          <tr><td><strong>用户表</strong></td><td>user_id、openid（微信/支付宝）、手机号、实名状态、收款方式</td></tr>
+          <tr><td><strong>机型库表</strong></td><td>品牌、系列、型号、容量、颜色、基准价</td></tr>
+          <tr><td><strong>估价单表</strong></td><td>订单号、机型、成色、检测项 JSON、图片列表、预估价区间、状态</td></tr>
+          <tr><td><strong>报价表</strong></td><td>报价单号、商家 ID、正式报价、扣减明细、有效期、报价时间</td></tr>
+          <tr><td><strong>订单表</strong></td><td>订单号、用户 ID、商家 ID、取货方式、地址、质检状态、终价、结算状态</td></tr>
+          <tr><td><strong>质检报告表</strong></td><td>订单 ID、检测项、瑕疵照片、复检结论、终价、质检员</td></tr>
+          <tr><td><strong>支付/结算表</strong></td><td>交易号、渠道、金额、类型（支付/打款/退款）、流水状态</td></tr>
+          <tr><td><strong>物流表</strong></td><td>订单号、快递公司、运单号、轨迹、取件时间</td></tr>
+          <tr><td><strong>合同表</strong></td><td>订单号、合同编号、签署状态、文件地址</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 8 分期落地 ===== -->
+<section id="s8">
+  <div class="sec-head">
+    <div class="sec-num">8</div>
+    <div>
+      <h2>分期落地建议</h2>
+      <div class="sub">MVP 跑通闭环 → 完善交易 → 风控增长</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="phase">
+      <div class="phase-item">
+        <h4>第一期 · MVP（跑通闭环）</h4>
+        <div class="time">周期约 6–10 周</div>
+        <ul>
+          <li>双端小程序登录、机型选择、信息采集表单、图片上传</li>
+          <li>规则引擎出预估价；商家后台报价、订单管理</li>
+          <li>微信 / 支付宝支付（服务费 / 定金）；企业付款到零钱 / 支付宝</li>
+          <li>短信 + 订阅消息通知；基础协议与隐私政策</li>
+          <li>物流先用手动下单，暂不接快递 API</li>
+        </ul>
+      </div>
+      <div class="phase-item">
+        <h4>第二期 · 完善交易</h4>
+        <ul>
+          <li>多商家报价对比、质检作业端、电子合同、实名认证</li>
+          <li>快递 API 对接、轨迹跟踪；退款 / 退货流程；评价体系</li>
+        </ul>
+      </div>
+      <div class="phase-item">
+        <h4>第三期 · 风控与增长</h4>
+        <ul>
+          <li>芝麻信用接入、AI 外观识别估价、风控黑名单</li>
+          <li>会员体系、行情价同步、数据看板精细化</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 9 接入清单总览 ===== -->
+<section id="s9">
+  <div class="sec-head">
+    <div class="sec-num">9</div>
+    <div>
+      <h2>第三方接入清单总览</h2>
+      <div class="sub">可直接对照采购与排期</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="grid-2">
+      <ul class="check-list">
+        <li>小程序平台：微信公众平台、支付宝开放平台</li>
+        <li>支付：微信支付商户号、支付宝商户开放平台</li>
+        <li>资金结算：微信企业付款、支付宝转账、银行卡代付（持牌）</li>
+        <li>OCR / 扫码：原生扫码 + 云厂商 OCR</li>
+        <li>实名认证：二/三要素认证 API、银行卡四要素</li>
+        <li>信用：支付宝芝麻信用（可选）</li>
+        <li>物流：顺丰 / 京东开放平台 API</li>
+      </ul>
+      <ul class="check-list">
+        <li>短信：阿里云 / 腾讯云短信</li>
+        <li>电子合同：e签宝 / 法大大</li>
+        <li>存储与云：云服务器、MySQL、Redis、OSS/COS、CDN</li>
+        <li>地图：腾讯位置服务 / 高德</li>
+        <li>内容安全：图片 / 文本审核 API</li>
+        <li>工商核验：企业信息查询 API（商家入驻用）</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <strong>数码回收报价单小程序 · 完整开发方案</strong><br>
+    本方案为产品规划与技术选型参考，具体接入条款、费率与资质以各平台官方规则为准。
+  </div>
+</footer>
+
+</body>
+</html>
